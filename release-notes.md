@@ -1,3 +1,15 @@
+# 1.2.5
+
+## 中文
+
+- 版本 **1.2.5**。新增 **#92** `EXPLORER_WINDOW_FOREGROUND`：在 Windows 上用「在文件夹显示」或「使用默认应用打开」时，把资源管理器或默认应用窗口拉到最前。宿主进程没有窗口，系统会把新窗口留在后台。
+- 目标是 `dsh-native-command/lib/index.js`。已带 `[dsh-purge] explorer foreground` 标记的文件会跳过。官方原文、以及只做了 `cmd start` 还没置前的副本，都会改成同一套置前逻辑。
+
+## English
+
+- **1.2.5** adds **#92** `EXPLORER_WINDOW_FOREGROUND`. On Windows, Show in folder and Open in the default app bring that window to the foreground. The host process has no window of its own, so Windows otherwise leaves the new window behind.
+- The target is `dsh-native-command/lib/index.js`. Files that already contain `[dsh-purge] explorer foreground` are left unchanged. Both the upstream opener and the earlier `cmd start` workaround are rewritten to the same foreground helper.
+
 # 1.2.4
 
 ## 中文
