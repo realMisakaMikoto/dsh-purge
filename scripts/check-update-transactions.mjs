@@ -213,6 +213,56 @@ try {
     pass("both tracked and untracked Git edits stop updates");
   }
   {
+    const dir = path.join(temp, "git-crlf");
+    fs.mkdirSync(dir);
+    const run = (...args) => {
+      const result = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true });
+      assert.equal(result.status, 0, result.stderr);
+      return String(result.stdout || "").trim();
+    };
+    run("init"); run("config", "core.autocrlf", "false");
+    run("config", "user.name", "Fixture"); run("config", "user.email", "fixture@example.invalid");
+    write(path.join(dir, "file"), "line1\nline2\n");
+    run("add", "."); run("commit", "-m", "initial");
+    const sha = run("rev-parse", "HEAD");
+    write(path.join(dir, "file"), "line1\r\nline2\r\n");
+    assert.equal(journal.gitState(dir).sha, sha);
+    write(path.join(dir, "file"), "line1\nchanged\n"); run("add", "file");
+    assert.throws(() => journal.gitState(dir), /Local plugin edits/);
+    write(path.join(dir, "file"), "line1\r\nline2\r\n");
+    assert.equal(journal.gitState(dir).sha, sha);
+    write(path.join(dir, "untracked"), "local");
+    assert.throws(() => journal.gitState(dir), /Local plugin edits/);
+    pass("CRLF-only worktree differences are clean while real, staged, and untracked edits still stop updates");
+  }
+  {
+    const dir = path.join(temp, "normalize-payload");
+    const home = path.join(dir, "home");
+    const plugin = path.join(dir, "plugin");
+    const source = path.join(dir, "source");
+    fs.mkdirSync(home, { recursive: true });
+    payload(plugin, "1.0.0");
+    payload(source, "2.0.0");
+    write(path.join(source, "package.json"), JSON.stringify({ name: "dsh-purge", version: "2.0.0", type: "module" }, null, 2).replace(/\n/g, "\r\n") + "\r\n");
+    write(path.join(source, "client.js"), "line1\r\nline2\r\n");
+    const binary = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x0d, 0x0a]);
+    write(path.join(source, "docs/pixel.png"), binary);
+    const tx = journal.createTransaction(home, { target: { version: "2.0.0", sha: "b".repeat(40) }, previous: { version: "1.0.0", sha: "" },
+      primary: plugin, old_pid: 99999999, surface: "web", profile: "web", ai_base: path.join(dir, "host"), git: [],
+      restart: { execPath: process.execPath } });
+    journal.preparePayload(tx, source, [plugin]);
+    assert.equal(fs.readFileSync(path.join(source, "client.js"), "utf8"), "line1\nline2\n");
+    assert.equal(fs.readFileSync(path.join(source, "package.json"), "utf8").includes("\r"), false);
+    assert.deepEqual(fs.readFileSync(path.join(source, "docs/pixel.png")), binary);
+    const client = tx.manifest.find((item) => item.relative === "client.js");
+    assert.equal(client.hash, journal.digest(fs.readFileSync(path.join(source, "client.js"))));
+    journal.installPayload(tx);
+    assert.equal(fs.readFileSync(path.join(plugin, "client.js"), "utf8"), "line1\nline2\n");
+    assert.deepEqual(fs.readFileSync(path.join(plugin, "docs/pixel.png")), binary);
+    journal.phase(tx, "failed"); journal.releaseLocks(tx);
+    pass("payload staging normalizes text line endings without changing binary files or manifest hashes");
+  }
+  {
     const fx = fixture("selected-host-runner");
     const hostFile = path.join(fx.dir, "host/index.js");
     write(hostFile, "original selected host");

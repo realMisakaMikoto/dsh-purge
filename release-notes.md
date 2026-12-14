@@ -28,6 +28,9 @@
   资产里的 tar.gz，不再指向自动生成的 `archive/refs/tags/*.tar.gz`（那份没有校验和、也不在资产列表里）。
 - **验证**：0.2.2-rc.1 宿主上 `patchStatus()` 复算 85 条 = applied 70 / pending 5 / na 10；
   5 条新 pattern 逐个用 `core.applyReplacementsToText()` 干跑，产物写盘后 `node --check` 全部通过。
+- **修复 Windows 更新被行尾差异拦截**：`gitState()` 现在只忽略 CR 结尾差异（`git diff --ignore-cr-at-eol`），
+  真实内容修改、暂存修改和未跟踪文件仍会阻止更新；安装前会把文本载荷统一为 LF，避免更新后再次产生
+  “Git 索引 LF、工作区 CRLF”的脏工作区。仓库新增 `.gitattributes` 固定文本文件使用 LF。
 
 ## English
 
@@ -59,6 +62,11 @@
   the auto-generated `archive/refs/tags/*.tar.gz`, which has no checksum and is not a listed asset.
 - **Verified**: `patchStatus()` on 0.2.2-rc.1 → 85 patches = 70 applied / 5 pending / 10 na; every new
   pattern dry-ran through `core.applyReplacementsToText()` and the patched files pass `node --check`.
+- **Fix Windows updates blocked by line-ending differences**: `gitState()` now ignores CR-at-EOL
+  differences only (`git diff --ignore-cr-at-eol`); real content edits, staged edits, and untracked
+  files still stop updates. Text payloads are normalized to LF before installation so updating does
+  not recreate a dirty LF-index/CRLF-worktree checkout. A new `.gitattributes` pins repository text
+  files to LF.
 # 1.2.3
 
 ## 中文
