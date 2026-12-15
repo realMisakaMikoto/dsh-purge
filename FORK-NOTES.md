@@ -1,10 +1,22 @@
 # FORK NOTES — 独立红队构建（dsh 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2）
 
 上游：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见 `docs/upstream-dsh-purge-LICENSE`）
-本仓库版本：`dsh-purge 1.2.5`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
+本仓库版本：`dsh-purge 1.2.6`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
 「宿主正确性」类修复的来源按需挑选（见下文「回灌」各节），不再是发布基线。
 支持面：**DSH 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2（desktop / `resources/app`）**。
 不带任何本机数据（`$DSH_HOME/redteam/config.json`、密钥、engagement 记录都不在仓库里）。
+
+## 1.2.6 — 更新器自愈：缺失的已跟踪文件不再卡死后续更新
+
+1.2.4 更新器把索引推进到目标提交（`git reset --soft` + `git read-tree`），但目标树新增的
+`RECORD.md` 与 `.gitattributes` 不在 `PAYLOAD_NAMES` 里，工作区从未落盘；下一次更新前的
+`gitState()` 看到「已跟踪文件被删除」，误判为本地修改并报
+`Local plugin edits exist; update stopped: ...\plugins\dsh-purge`，界面「切换到此版本」失败。
+
+- `PAYLOAD_NAMES` 补上 `RECORD.md`、`.gitattributes`，更新时随 zip 一起安装与维护。
+- `gitState()`：当工作区与 HEAD 的全部差异都是「已跟踪文件缺失」时，先 `git checkout HEAD -- <paths>`
+  还原再复检；混有真实修改或未跟踪文件时仍按原规则拦住更新。
+- `scripts/check-update-transactions.mjs` 新增缺失文件自愈 / 混合修改仍拦截 / PAYLOAD_NAMES 覆盖用例。
 
 ## 1.2.5 — 回收 #85/#86，恢复原生 steer 插话
 

@@ -236,6 +236,34 @@ try {
     pass("CRLF-only worktree differences are clean while real, staged, and untracked edits still stop updates");
   }
   {
+    const dir = path.join(temp, "git-missing-tracked");
+    fs.mkdirSync(dir);
+    const run = (...args) => {
+      const result = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8", windowsHide: true });
+      assert.equal(result.status, 0, result.stderr);
+      return String(result.stdout || "").trim();
+    };
+    run("init"); run("config", "user.name", "Fixture"); run("config", "user.email", "fixture@example.invalid");
+    write(path.join(dir, "file"), "original");
+    write(path.join(dir, "RECORD.md"), "record\n");
+    write(path.join(dir, ".gitattributes"), "* text=auto eol=lf\n");
+    run("add", "."); run("commit", "-m", "initial");
+    const sha = run("rev-parse", "HEAD");
+    assert.equal(journal.gitState(dir).sha, sha);
+    // 1.2.4 的 updater 用 git read-tree 追 HEAD，却不落盘不在 PAYLOAD_NAMES 里的文件
+    fs.unlinkSync(path.join(dir, "RECORD.md"));
+    fs.unlinkSync(path.join(dir, ".gitattributes"));
+    assert.equal(journal.gitState(dir).sha, sha);
+    assert.equal(fs.readFileSync(path.join(dir, "RECORD.md"), "utf8"), "record\n");
+    assert.equal(fs.readFileSync(path.join(dir, ".gitattributes"), "utf8"), "* text=auto eol=lf\n");
+    // 删除混着真实修改时仍然拦住
+    fs.unlinkSync(path.join(dir, "RECORD.md"));
+    write(path.join(dir, "file"), "modified");
+    assert.throws(() => journal.gitState(dir), /Local plugin edits/);
+    assert.ok(journal.PAYLOAD_NAMES.includes("RECORD.md") && journal.PAYLOAD_NAMES.includes(".gitattributes"));
+    pass("missing tracked files left by older updater are restored while real edits still stop updates");
+  }
+  {
     const dir = path.join(temp, "normalize-payload");
     const home = path.join(dir, "home");
     const plugin = path.join(dir, "plugin");

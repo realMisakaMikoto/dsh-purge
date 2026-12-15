@@ -1,3 +1,42 @@
+# 1.2.6
+
+## 中文
+
+- 版本 **1.2.6**。修复界面「切换到此版本」时报
+  `更新失败: Error: Local plugin edits exist; update stopped: ...\plugins\dsh-purge`：
+  1.2.4 更新器安装完 payload 后用 `git reset --soft <sha>` + `git read-tree <sha>` 把索引推进到
+  目标提交，但 1.2.4 目标树新增的 `RECORD.md` 与 `.gitattributes` 不在 `PAYLOAD_NAMES` 中，工作区
+  从未落盘这两个文件。下一次更新前的 `gitState()` 把「已跟踪文件缺失」误判为本地修改，直接拒绝更新。
+- **修法**：
+  - `PAYLOAD_NAMES` 补上 `RECORD.md`、`.gitattributes`，更新时随 release zip 一起安装/维护。
+  - `gitState()` 遇到「工作区与 HEAD 的全部差异都是已跟踪文件缺失」时，先
+    `git checkout HEAD -- <paths>` 还原这些文件再复检；混有真实内容修改或未跟踪文件时仍按原规则
+    拦截更新。
+- **回归**：`scripts/check-update-transactions.mjs` 新增缺失已跟踪文件自愈、混合修改仍拦截、
+  `PAYLOAD_NAMES` 覆盖三条断言。
+- 已经卡在 1.2.4/1.2.5 的宿主：先在 `$DSH_HOME/plugins/dsh-purge` 还原缺失文件
+  （`git checkout -- .gitattributes RECORD.md`）再切版本，或直接从 Release 重新安装 1.2.6。
+
+## English
+
+- **1.2.6** — fixes `Update failed: Error: Local plugin edits exist; update stopped: ...\plugins\dsh-purge`
+  when switching versions from the panel. After installing the payload, the 1.2.4 updater advanced the
+  Git index with `git reset --soft <sha>` + `git read-tree <sha>`, but `RECORD.md` and
+  `.gitattributes` added in the 1.2.4 tree were not in `PAYLOAD_NAMES`, so the working tree never
+  received them. The next update's `gitState()` treated the tracked-but-missing files as local edits
+  and stopped the update.
+- **Fix**:
+  - `PAYLOAD_NAMES` now includes `RECORD.md` and `.gitattributes`, so updates install and maintain
+    them from the release zip.
+  - When every worktree-vs-HEAD difference is a missing tracked file, `gitState()` restores those
+    files with `git checkout HEAD -- <paths>` and re-checks; real content edits and untracked files
+    still stop updates as before.
+- **Regression**: `scripts/check-update-transactions.mjs` covers the missing-tracked-file self-heal,
+  mixed edits still blocked, and `PAYLOAD_NAMES` coverage.
+- Hosts stuck on 1.2.4/1.2.5: restore the missing files in `$DSH_HOME/plugins/dsh-purge`
+  (`git checkout -- .gitattributes RECORD.md`) before switching, or reinstall 1.2.6 directly from the
+  Release.
+
 # 1.2.5
 
 ## 中文
