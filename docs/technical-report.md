@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 插件版本 | `dsh-purge 1.2.4`（本仓库 HEAD；已发布 release 为 1.2.3） |
+| 插件版本 | `dsh-purge 1.2.5`（本仓库 HEAD；已发布 release 为 1.2.4） |
 | 宿主 | DeepSeek Harness **0.2.2-rc.1**（官方桌面 EXE，profile `desktop`） |
 | 运行面 | `desktop`（`resources/app`，由 `app.asar` 解包而来）；Web 面 `dsh web` 同一份包支持 |
 | 报告基线 | 本机实测：补丁 85 条 / 目标键 57 个 / 加密槽 21 194 字符 |
@@ -320,7 +320,7 @@ applyPatchesAllHosts(ALL_PATCHES, opts)
 | 74 | ASSEMBLE_BEFORE_PRESTEP | 每个模式第一次发送前先挂默认提示词 |
 | 75 / 77 / 78 | REWIND_* / OVERLAY_RESTORE | 回退重置 todo、回退即时清理已发消息、声明文件缺失时从 `.bak` 恢复 |
 | 82 / 83 / 84 / 91 | DESKTOP_* | `DSH_PROFILE` 兜底（双击 exe 时 env 缺失 → 插件不 activate → 注入全断）、信号杀不弹框、code=0 不报错、信号退出写日志 |
-| 85 / 86 / 87 / 88 | SESSION_* | UI 发消息一律 followup（消 steer→next-step 竞态）；空白宿主先挂全文，再按 LF/ChatML 头尾严格比对 |
+| 85 / 86 / 87 / 88 | SESSION_* | 85/86 回收旧版 followup 强制补丁，恢复原生 steer / queue 投递；87/88 空白宿主先挂全文，再按 LF/ChatML 头尾严格比对 |
 | 45 / 46 | OFFICIAL_DESKTOP_UPDATE_* | 官方桌面升级 handoff：CWD 搬到 TEMP（修 `MoveFileExW error 32`）、脚本改 ASCII |
 
 **E. 0.2.2 适配（1.2.3 / 1.2.4）**
@@ -612,7 +612,7 @@ operations      journal phase=verified，boot-report patches_active=true
 
 ---
 
-## 16. 1.2.4 变更与验证
+## 16. 1.2.4 / 1.2.5 变更与验证
 
 | 补丁 | 0.2.2 的实际形状 | 处理 |
 | --- | --- | --- |
@@ -638,6 +638,26 @@ check-preset-plugins.mjs         PASS（2 预设 / 28 条插件声明）
 check-40-and-hostfs.mjs          ALL PASS
 check-status-doctor.mjs          symlink 用例 EPERM（本机账户不能建符号链接），其余通过
 ```
+
+### 1.2.5 — 回收 #85/#86，恢复原生插话
+
+DSH 0.3.0-rc.2 桌面端运行中 Ctrl+Enter / Send 按钮 / 队列行「插话发送」没有中途插入效果；根因是
+1.2.4 的 #85 / #86 把 `session/prompt` 的 `mode: "steer"` 与 `updateQueue({ kind: "steer" })`
+一律改成 `agent.followup()`（进 `next-turn`，turn 结束才执行），而原生的 `agent.steer()` 进
+`next-step`，会在同一 turn 的下一步被 claim。
+
+| 补丁 | 新名称 | 回收内容 |
+| --- | --- | --- |
+| #85 | SESSION_PROMPT_STEER_RESTORED | 去掉 `agent.followup(message); // [dsh-purge-85] …`，恢复 `if (request.mode === "steer") agent.steer(message); else agent.followup(message);` |
+| #86 | SESSION_STEER_QUEUE_RESTORED | `case "steer"` 恢复 `agent.steer(message);`；清掉 agent-loop `steer()` 的 next-turn / next-step 两代旧注释标记 |
+
+两条均为 `optional` + `naWhenUnmatched`（原版 / 已还原宿主报 `na`，1.2.4 升级宿主报 `pending`）；
+展示组 `followup` 改名 `steer_restore`。新增 `scripts/check-steer-restore.mjs`（旧文本回收、幂等、
+夹具 `pending → apply → na`、原版 `na`）。
+
+**验证**：`scripts/check-steer-restore.mjs` 7 PASS；`scripts/run-checks.mjs` 全绿；在 DSH 0.3.0-rc.2
+的 `dsh-api-session-controller/lib/index.js` 与 `dsh-agent-loop/lib/index.js` 副本上干跑，
+回收产物 `node --check` 通过。
 
 ---
 
@@ -765,8 +785,8 @@ node -e "import('./lib/core.js').then(async m=>{const ai='<…>/@deepseek-ai';co
 | 82 | DESKTOP_SHELL_PROFILE_FALLBACK | Code | desktop-shell |
 | 83 | DESKTOP_HOST_CLOSE_NO_FATAL | Code | desktop-shell |
 | 84 | DESKTOP_HOST_CLOSE_CODE0_NO_FAIL | Code | desktop-shell |
-| 85 | SESSION_PROMPT_ALWAYS_FOLLOWUP | Code | api-session-controller |
-| 86 | SESSION_STEER_ALWAYS_FOLLOWUP | Code | api-session-controller, agent-loop |
+| 85 | SESSION_PROMPT_STEER_RESTORED | Code | api-session-controller（回收型） |
+| 86 | SESSION_STEER_QUEUE_RESTORED | Code | api-session-controller, agent-loop（回收型） |
 | 87 | HUNG_PROMPT_LF_NEEDLE | Code | agent-loop |
 | 88 | HUNG_PROMPT_STRICT_NEEDLE | Code | agent-loop |
 | 89 | SANDBOX_POLICY_BRAND_NEUTRAL | Prompt | sandbox-policy |

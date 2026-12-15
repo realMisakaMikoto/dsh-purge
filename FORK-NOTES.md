@@ -1,10 +1,35 @@
 # FORK NOTES — 独立红队构建（dsh 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2）
 
 上游：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见 `docs/upstream-dsh-purge-LICENSE`）
-本仓库版本：`dsh-purge 1.2.4`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
+本仓库版本：`dsh-purge 1.2.5`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
 「宿主正确性」类修复的来源按需挑选（见下文「回灌」各节），不再是发布基线。
 支持面：**DSH 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2（desktop / `resources/app`）**。
 不带任何本机数据（`$DSH_HOME/redteam/config.json`、密钥、engagement 记录都不在仓库里）。
+
+## 1.2.5 — 回收 #85/#86，恢复原生 steer 插话
+
+DSH 0.3.0-rc.2 桌面端模型运行中按 Ctrl+Enter、点 Send 按钮、点队列行「插话发送」都没有中途插入效果。
+根因在 1.2.4 的 #85 / #86：
+
+- **#85** `SESSION_PROMPT_ALWAYS_FOLLOWUP` 把 `session-controller` 的
+  `prompt()` 里 `if (request.mode === "steer") agent.steer(message); else agent.followup(message);`
+  整段替换成 `agent.followup(message);` —— 前端发出的 `mode: "steer"` 被 Host 丢弃。
+- **#86** `SESSION_STEER_ALWAYS_FOLLOWUP` 把 `updateQueue` 的 `case "steer"` 改成
+  `agent.followup(message);`（队列行按钮与空草稿 Ctrl+Enter 全走这里），并给 `agent-loop` 的
+  `steer()` 留了注释标记。
+- `followup()` 进 `next-turn`，只在当前 turn 结束后执行；`steer()` 进 `next-step`，才会在同一
+  turn 的下一步被 claim。于是所有 UI 插话入口都退化成「下一轮排队」。
+
+修法：把 #85 / #86 改成回收补丁（沿用 id 保持 85 条补丁与目标键不变）：
+
+| 补丁 | 新名称 | 回收内容 |
+| --- | --- | --- |
+| #85 | `SESSION_PROMPT_STEER_RESTORED` | `agent.followup(message); // [dsh-purge-85] …` → 上游 if/else 按 `request.mode` 投递 |
+| #86 | `SESSION_STEER_QUEUE_RESTORED` | `case "steer"` 里的 followup 行 → `agent.steer(message);`；同时清掉 `agent-loop` `steer()` 的 1.1.69/1.1.70 next-turn 版与 1.1.71+ next-step 注释版标记 |
+
+两条都带 `optional` + `naWhenUnmatched`：新装 / 原版宿主报 `na`，1.2.4 升级上来的宿主显示
+`pending`，点一次「应用」即还原并重启。展示组 `followup` 改名 `steer_restore`。
+新增 `scripts/check-steer-restore.mjs`（已挂进 `scripts/run-checks.mjs`）。
 
 ## 1.2.4 — 五条 0.2.2 补丁从 `skipped` 转 `applied`
 

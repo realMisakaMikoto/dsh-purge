@@ -1,3 +1,57 @@
+# 1.2.5
+
+## 中文
+
+- 版本 **1.2.5**。修复「模型执行任务时 Ctrl+Enter / 发送按钮 / 队列行插话按钮都插不进去」：
+  1.2.4 里的 **#85** `SESSION_PROMPT_ALWAYS_FOLLOWUP` 与 **#86** `SESSION_STEER_ALWAYS_FOLLOWUP`
+  把 UI 的 `mode: "steer"` 和队列 steer 一律改成 `agent.followup()`（进 `next-turn`，等本轮 turn
+  结束后才执行），原生 `agent.steer()`（`next-step`，下一步立即插入）因此完全失效。
+- **#85 / #86 改为回收补丁**（只撤旧版插件自己写入的替换，`optional` + `naWhenUnmatched`）：
+  - **#85** `SESSION_PROMPT_STEER_RESTORED`：把
+    `agent.followup(message); // [dsh-purge-85] …` 还原为上游的
+    `if (request.mode === "steer") agent.steer(message); else agent.followup(message);`。
+  - **#86** `SESSION_STEER_QUEUE_RESTORED`：把 `updateQueue` 的 `case "steer"` 还原为
+    `agent.steer(message);`，同时清掉 `agent-loop` 里 `steer()` 的 1.1.69/1.1.70（next-turn）
+    与 1.1.71+（next-step 行尾注释）两代旧标记，恢复上游原文。
+  - 新装 / 已还原的宿主上两条 pattern 不存在，状态报 `na`，不再写回 followup；从 1.2.4 升级的宿主
+    会显示 `pending`，在 **dsh-purge → 清洗 → 应用** 点一次即完成回收并自动重启。
+- 清洗页展示组 `followup` 改名为 `steer_restore`。
+- **回归测试**：新增 `scripts/check-steer-restore.mjs`（已加入 `scripts/run-checks.mjs`），覆盖旧
+  文本回收、幂等、夹具上 `pending → apply → na`、原版宿主 `na`。另在 DSH 0.3.0-rc.2 的
+  `dsh-api-session-controller/lib/index.js` 与 `dsh-agent-loop/lib/index.js` 副本上干跑，回收产物
+  `node --check` 通过。
+- 应用后：默认设置下 Ctrl+Enter 触发插话（steer）；运行中 Send 按钮/普通 Enter 走「设置 → 繁忙时
+  的发送行为」（默认排队发送，改成插话发送后按钮直接插话，此时 Ctrl+Enter 改用排队）；队列行的
+  「插话发送」与空草稿 Ctrl+Enter 也恢复为 `agent.steer()`。
+
+## English
+
+- **1.2.5** — fixes mid-turn interjection (Ctrl+Enter, the Send button, and queue-row Steer) being
+  ignored while the model is running. In 1.2.4, **#85** `SESSION_PROMPT_ALWAYS_FOLLOWUP` and **#86**
+  `SESSION_STEER_ALWAYS_FOLLOWUP` rewrote UI `mode: "steer"` prompts and queue-row steering to
+  `agent.followup()`, which places them in `next-turn` and only runs them after the current turn
+  ends. Native `agent.steer()` (`next-step`, inserted at the next step of the same turn) never ran.
+- **#85 / #86 are now cleanup patches** (they only revert what older builds wrote; `optional` +
+  `naWhenUnmatched`):
+  - **#85** `SESSION_PROMPT_STEER_RESTORED`: reverts
+    `agent.followup(message); // [dsh-purge-85] …` to upstream
+    `if (request.mode === "steer") agent.steer(message); else agent.followup(message);`.
+  - **#86** `SESSION_STEER_QUEUE_RESTORED`: reverts `updateQueue`'s `case "steer"` to
+    `agent.steer(message);` and strips both legacy `agent-loop` `steer()` markers (the 1.1.69/1.1.70
+    `next-turn` variant and the 1.1.71+ `next-step` trailing comment), restoring upstream text.
+  - Fresh or already-restored hosts have no matching pattern, so both report `na` and no followup
+    rewrite is written. Hosts upgraded from 1.2.4 show `pending`; one **dsh-purge → Clean → Apply**
+    reverts them and restarts.
+- The clean-page display group `followup` is renamed to `steer_restore`.
+- **Regression test**: new `scripts/check-steer-restore.mjs` (wired into `scripts/run-checks.mjs`)
+  covers legacy text cleanup, idempotence, fixture `pending → apply → na`, and `na` on an upstream
+  host. Dry-ran the cleanup on copies of DSH 0.3.0-rc.2's `dsh-api-session-controller/lib/index.js`
+  and `dsh-agent-loop/lib/index.js`; the restored files pass `node --check`.
+- After Apply: with default settings Ctrl+Enter steers; the busy Send button / plain Enter follow
+  Settings → busy-Enter behavior (default Queue; set Steer to make the button interject, in which
+  case Ctrl+Enter queues), and both the queue-row Steer button and empty-draft Ctrl+Enter use
+  `agent.steer()` again.
+
 # 1.2.4
 
 ## 中文
