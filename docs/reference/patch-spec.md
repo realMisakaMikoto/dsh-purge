@@ -4,8 +4,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 插件版本 | `dsh-purge 1.2.7` |
-| 生成时间 | 2026-12-27T08:39:31.013Z |
+| 插件版本 | `dsh-purge 1.2.8` |
+| 生成时间 | 2026-12-27T12:28:09.473Z |
 | `lib/core.js` 指纹 | `6cec0b0f2b87` |
 | 补丁数 | 85 / 85 |
 | 目标宿主面 | `desktop`（`ai_base` = `C:\Users\csy15\AppData\Local\Programs\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai`） |

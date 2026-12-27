@@ -1,3 +1,42 @@
+# 1.2.8
+
+## 中文
+
+- 版本 **1.2.8**。修复在 `dsh-purge` 面板点「应用」后，手动退出重开再点「切换到此版本」时报
+  `更新失败: Error: Interrupted operation requires recovery`：
+  - 根因：上次应用留下了 `kind=apply, phase=awaiting_restart` 的待重启记录及其
+    `operations/active.lock`。它只是「补丁已写、等重启」的占位，不是已启动 worker 的更新；
+    `reconcileStale()` 之前对所有 `awaiting_restart` 一概保留，版本切换的 `createTransaction()`
+    于是误把它当成未恢复的中断更新并拒绝开工。
+  - **修法**：`reconcileStale()` 对 `apply + awaiting_restart` 在 owner 已退出或用户直接切版本
+    时标为终态 `failed`（`Pending apply restart was superseded`）并释放自己的锁；真实的
+    `update/restart + awaiting_restart` 继续保留恢复依据。切版本前显式调用该清理，启动时
+    `recoverInterrupted()` 也会自动清理旧进程遗留的 apply 占位锁。
+  - 新增 `scripts/recover-stale-apply.mjs`（只清旧 apply 占位锁，不切换版本、不改宿主、不重启）。
+    已卡在 1.2.6/1.2.7 的机器先执行一次，再在面板切换到 1.2.8 即可；1.2.8 生效后无需再手动清。
+- **验证**：`check-update-transactions.mjs` 新增占位锁回归（活进程保留、显式切换释放、死进程
+  自动清理、在途 update 不被误清）；完整测试套件通过。
+
+## English
+
+- **1.2.8** — fixes `Update failed: Error: Interrupted operation requires recovery` after Apply,
+  a manual quit/reopen, and then selecting **Switch to this version**:
+  - Root cause: Apply left a `kind=apply, phase=awaiting_restart` record and its
+    `operations/active.lock`. This is only a "patches written, restart pending" marker, not an update
+    with a running worker. `reconcileStale()` kept every `awaiting_restart` record, so the version
+    switch's `createTransaction()` treated it as an unrecovered interrupted update and refused to start.
+  - **Fix**: `reconcileStale()` now retires `apply + awaiting_restart` records when the owner has exited
+    or the user explicitly switches versions, marks them terminal `failed` (`Pending apply restart was
+    superseded`), and releases their own lock. Real `update/restart + awaiting_restart` operations keep
+    their recovery evidence. Switching calls this cleanup explicitly, and `recoverInterrupted()` clears
+    old apply markers at startup.
+  - New `scripts/recover-stale-apply.mjs` only clears the old apply marker; it does not switch versions,
+    touch host files, or restart. Hosts already stuck on 1.2.6/1.2.7 can run it once and then switch to
+    1.2.8 in the panel; once on 1.2.8, no manual cleanup is needed.
+- **Verification**: new lock-barrier regression in `check-update-transactions.mjs` (live marker retained,
+  explicit switch releases it, dead owner auto-cleaned, in-flight update preserved); the full test suite
+  passes.
+
 # 1.2.7
 
 ## 中文

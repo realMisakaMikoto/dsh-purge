@@ -367,6 +367,43 @@ try {
     pass("a pending boot cannot seed installation metadata before its worker commits");
   }
   {
+    const fx = fixture("stale-apply-barrier");
+    journal.phase(fx.tx, "failed"); journal.releaseLocks(fx.tx);
+    const applyTx = journal.createTransaction(fx.home, {
+      kind: "apply", old_pid: process.pid, primary: fx.plugin, destinations: [fx.plugin],
+    });
+    journal.phase(applyTx, "awaiting_restart");
+    // 没退出时普通 reconcile 保留占位，重启入口还要靠它续跑。
+    assert.equal(journal.reconcileStale(fx.home).phase, "awaiting_restart");
+    // 用户直接切版本：apply 没有 worker，显式放行并按终态结算。
+    const released = journal.reconcileStale(fx.home, { releaseApply: true });
+    assert.equal(released.phase, "failed");
+    assert.match(released.error, /superseded/);
+    assert.equal(fs.existsSync(path.join(fx.home, "dsh-purge/operations/active.lock")), false);
+    const next = journal.createTransaction(fx.home, { kind: "update", primary: fx.plugin, destinations: [fx.plugin] });
+    assert.equal(next.phase, "preparing");
+    journal.phase(next, "failed"); journal.releaseLocks(next);
+
+    // 旧进程已退出（手动重开 DSH）：无需特殊开关，普通 reconcile 也清掉 apply 占位。
+    const deadApply = journal.createTransaction(fx.home, {
+      kind: "apply", old_pid: 99999999, primary: fx.plugin, destinations: [fx.plugin],
+    });
+    deadApply.owner_pid = 99999999;
+    journal.phase(deadApply, "awaiting_restart");
+    assert.equal(journal.reconcileStale(fx.home).phase, "failed");
+    assert.equal(fs.existsSync(path.join(fx.home, "dsh-purge/operations/active.lock")), false);
+
+    // 真正的 update 在途 awaiting_restart 不能被误判成 apply 占位而丢失回滚依据。
+    const liveUpdate = journal.createTransaction(fx.home, {
+      kind: "update", old_pid: 99999999, primary: fx.plugin, destinations: [fx.plugin],
+    });
+    liveUpdate.owner_pid = 99999999;
+    journal.phase(liveUpdate, "awaiting_restart");
+    assert.equal(journal.reconcileStale(fx.home, { releaseApply: true }).phase, "awaiting_restart");
+    journal.phase(liveUpdate, "failed"); journal.releaseLocks(liveUpdate);
+    pass("stale apply restart barriers are released without weakening in-flight update recovery");
+  }
+  {
     const server = http.createServer((_req, res) => setTimeout(() => { res.setHeader("content-type", "application/json"); res.end('{"plugin_version":"fixture","patches_active":true}'); }, 1800));
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     try {

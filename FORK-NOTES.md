@@ -1,10 +1,27 @@
 # FORK NOTES — 独立红队构建（dsh 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2）
 
 上游：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见 `docs/upstream-dsh-purge-LICENSE`）
-本仓库版本：`dsh-purge 1.2.7`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
+本仓库版本：`dsh-purge 1.2.8`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
 「宿主正确性」类修复的来源按需挑选（见下文「回灌」各节），不再是发布基线。
 支持面：**DSH 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2（desktop / `resources/app`）**。
 不带任何本机数据（`$DSH_HOME/redteam/config.json`、密钥、engagement 记录都不在仓库里）。
+
+## 1.2.8 — 待重启 apply 占位锁不再堵住版本切换
+
+`recordApply()` 在补丁写完后会建立一条 `kind=apply, phase=awaiting_restart` 的记录，用来提示
+「补丁已写、等用户重启」。它不是已经启动 worker 的更新事务。手动退出重开 DSH 后，这条记录和
+`operations/active.lock` 留在磁盘上；再次点「切换到此版本」时，`createTransaction()` 把它当成
+未恢复的中断事务，报 `Update failed: Error: Interrupted operation requires recovery`。
+
+- `reconcileStale()` 现在会结算旧的 `apply + awaiting_restart` 占位：owner 已死（手动重启后）或
+  用户明确发起版本切换时标为终态 `failed`（`Pending apply restart was superseded`）并释放它
+  自己的锁。真正的 `update/restart + awaiting_restart` 仍保留给恢复/重启流程，不丢回滚依据。
+- 版本切换在 `createTransaction()` 前先调用 `reconcileStale(home, { releaseApply: true })`；
+  启动时 `recoverInterrupted()` 也会清理旧进程留下的 apply 占位锁。
+- 新增 `scripts/recover-stale-apply.mjs`：只结算旧 apply 占位锁，不切换版本、不改宿主、不重启。
+  已经卡在 1.2.6/1.2.7 的机器在切换前运行一次即可解除阻塞。
+- `check-update-transactions.mjs` 新增一组回归：活进程占位保留、显式切换释放、死进程占位自动
+  清理、在途 update 仍保持 `awaiting_restart`。
 
 ## 1.2.7 — 0.4.0-rc.1 提示词门禁恢复
 
