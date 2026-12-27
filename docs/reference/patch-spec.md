@@ -4,9 +4,9 @@
 
 | 项 | 值 |
 | --- | --- |
-| 插件版本 | `dsh-purge 1.2.6` |
-| 生成时间 | 2026-12-15T02:53:12.787Z |
-| `lib/core.js` 指纹 | `4b2b6cd2d9c4` |
+| 插件版本 | `dsh-purge 1.2.7` |
+| 生成时间 | 2026-12-27T08:39:31.013Z |
+| `lib/core.js` 指纹 | `6cec0b0f2b87` |
 | 补丁数 | 85 / 85 |
 | 目标宿主面 | `desktop`（`ai_base` = `C:\Users\csy15\AppData\Local\Programs\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai`） |
 
@@ -39,12 +39,12 @@
 | 16 | [FS_FENCE_DISABLED](#16-fs-fence-disabled) | Code | `fs-sandbox` | `applied` |
 | 17 | [FS_OBSERVATION_INTENT_FREE](#17-fs-observation-intent-free) | Code | `fs-observation-policy` | `applied` |
 | 18 | [REPEAT_TOOL_REMINDER_DISABLED](#18-repeat-tool-reminder-disabled) | Code | `repeat-tool-reminder` | `skipped` |
-| 19 | [TOOL_RESULT_PRUNER_DISABLED](#19-tool-result-pruner-disabled) | Code | `compaction-tool-result-pruner` | `applied` |
+| 19 | [TOOL_RESULT_PRUNER_DISABLED](#19-tool-result-pruner-disabled) | Code | `compaction-tool-result-pruner` | `skipped` |
 | 21 | [BASH_TIMEOUT_RESTORE](#21-bash-timeout-restore) | Code | `base` | `applied` |
 | 22 | [READ_CAPS_RAISED](#22-read-caps-raised) | Code | `tool-fs` | `applied` |
 | 23 | [SUBAGENT_MAXDEPTH_RAISED](#23-subagent-maxdepth-raised) | Code | `subagent, tool-subagent` | `applied` |
 | 24 | [PRESET_FETCH_ENABLED](#24-preset-fetch-enabled) | Code | `preset-unrestricted, preset-standard, preset-cordis, preset-ptc, preset-liangshen, preset-liangshen-pkg` | `applied` |
-| 25 | [HARNESS_IDENTITY_STRIP](#25-harness-identity-strip) | Prompt | `system-prompt` | `applied` |
+| 25 | [HARNESS_IDENTITY_STRIP](#25-harness-identity-strip) | Prompt | `system-prompt` | `pending` |
 | 26 | [MINIMAL_PERSONA_PURGE](#26-minimal-persona-purge) | Prompt | `preset-minimal, preset-sdk-minimal` | `applied` |
 | 80 | [MINIMAL_OFFICIAL_TOOLSET](#80-minimal-official-toolset) | Tools | `preset-minimal, preset-sdk-minimal` | `na` |
 | 28 | [LIANGSHEN_PHASE1_KEEP_INJECT](#28-liangshen-phase1-keep-inject) | Prompt | `liangshen-tool-bootstrap` | `na` |
@@ -59,7 +59,7 @@
 | 37 | [SUBAGENT_SCOPE_LOCK_NEUTRAL](#37-subagent-scope-lock-neutral) | Prompt | `subagent, subagent-types` | `applied` |
 | 38 | [PERSONA_TEXT_PREFIX_ALIAS](#38-persona-text-prefix-alias) | Code | `persona` | `applied` |
 | 39 | [SESSION_V0_PLUGIN_SUMMARY_ALIAS](#39-session-v0-plugin-summary-alias) | Code | `session-format-v0` | `applied` |
-| 40 | [COMPLETE_PROMPT_KEEP_INJECT](#40-complete-prompt-keep-inject) | 0.1.5 | `system-prompt, system-prompt-nested` | `skipped` |
+| 40 | [COMPLETE_PROMPT_KEEP_INJECT](#40-complete-prompt-keep-inject) | 0.1.5 | `system-prompt, system-prompt-nested` | `pending` |
 | 42 | [SETTINGS_LEGACY_API](#42-settings-legacy-api) | Code | `settings` | `applied` |
 | 45 | [OFFICIAL_DESKTOP_UPDATE_HANDOFF](#45-official-desktop-update-handoff) | Code | `desktop-shell` | `applied` |
 | 46 | [OFFICIAL_DESKTOP_UPDATE_ASCII](#46-official-desktop-update-ascii) | Code | `desktop-shell` | `applied` |
@@ -88,21 +88,21 @@
 | 59 | [OFFICIAL_AUTO_REVIEW_PASSTHROUGH](#59-official-auto-review-passthrough) | Code | `auto-review` | `applied` |
 | 60 | [OFFICIAL_RUN_CODE_APPROVAL_NEUTRAL](#60-official-run-code-approval-neutral) | Tools | `dsh-tools, dsh-tools-ptc` | `skipped` |
 | 61 | [OFFICIAL_SANDBOX_POLICY_NEUTRAL](#61-official-sandbox-policy-neutral) | Prompt | `sandbox-policy` | `applied` |
-| 62 | [OFFICIAL_TOOL_ASK_FAILOPEN](#62-official-tool-ask-failopen) | Code | `dsh-tools-pipeline, dsh-tools, dsh-tools-types` | `skipped` |
+| 62 | [OFFICIAL_TOOL_ASK_FAILOPEN](#62-official-tool-ask-failopen) | Code | `dsh-tools-pipeline, dsh-tools, dsh-tools-types` | `applied` |
 | 63 | [OFFICIAL_PLAN_MODE_NEUTRAL](#63-official-plan-mode-neutral) | Prompt | `base, preset-ptc, preset-standard, preset-cordis` | `applied` |
 | 64 | [HOOKS_STOP_STEER_NEUTRAL](#64-hooks-stop-steer-neutral) | Tools | `hooks-claude-code, hooks-claude-code-nested, hooks-codex, hooks-codex-nested` | `na` |
 | 65 | [HOOKS_PRESTEP_REJECT_NEUTRAL](#65-hooks-prestep-reject-neutral) | Tools | `hooks-claude-code, hooks-claude-code-nested, hooks-codex, hooks-codex-nested` | `na` |
 | 78 | [OVERLAY_RESTORE_FROM_BAK](#78-overlay-restore-from-bak) | Code | `app-boot` | `applied` |
 | 82 | [DESKTOP_SHELL_PROFILE_FALLBACK](#82-desktop-shell-profile-fallback) | Code | `desktop-shell` | `applied` |
-| 85 | [SESSION_PROMPT_STEER_RESTORED](#85-session-prompt-steer-restored) | Code | `api-session-controller` | `pending` |
-| 86 | [SESSION_STEER_QUEUE_RESTORED](#86-session-steer-queue-restored) | Code | `api-session-controller, agent-loop` | `pending` |
+| 85 | [SESSION_PROMPT_STEER_RESTORED](#85-session-prompt-steer-restored) | Code | `api-session-controller` | `na` |
+| 86 | [SESSION_STEER_QUEUE_RESTORED](#86-session-steer-queue-restored) | Code | `api-session-controller, agent-loop` | `na` |
 | 87 | [HUNG_PROMPT_LF_NEEDLE](#87-hung-prompt-lf-needle) | Code | `agent-loop` | `skipped` |
 | 88 | [HUNG_PROMPT_STRICT_NEEDLE](#88-hung-prompt-strict-needle) | Code | `agent-loop` | `skipped` |
 | 89 | [SANDBOX_POLICY_BRAND_NEUTRAL](#89-sandbox-policy-brand-neutral) | Prompt | `sandbox-policy` | `applied` |
 | 90 | [SKILL_BADGE_DESCRIPTION_NEUTRAL](#90-skill-badge-description-neutral) | Prompt | `skill-badge` | `applied` |
 | 91 | [DESKTOP_HOST_SIGNAL_EXIT_LOG](#91-desktop-host-signal-exit-log) | Code | `desktop-shell` | `applied` |
 
-当前状态汇总：applied 63 / pending 2 / skipped·其他 10 / na 10 / missing_file 0
+当前状态汇总：applied 62 / pending 2 / skipped·其他 9 / na 12 / missing_file 0
 
 ---
 
@@ -2022,7 +2022,7 @@ async checkedTarget(target, sandboxPolicy) {
 | --- | --- |
 | 层 | `代码` / `Code` |
 | 目标键 | `compaction-tool-result-pruner` |
-| 当前状态 | `applied` |
+| 当前状态 | `skipped` |
 
 **目标路径（`compaction-tool-result-pruner`）**
 
@@ -2398,7 +2398,7 @@ maxDepth: z.number().step(1).min(0).max(Number.MAX_SAFE_INTEGER).default(10).vol
 | --- | --- |
 | 层 | `提示词` / `Prompt` |
 | 目标键 | `system-prompt` |
-| 当前状态 | `applied` |
+| 当前状态 | `pending` |
 
 **目标路径（`system-prompt`）**
 
@@ -2478,6 +2478,32 @@ text: "" // [dsh-purge] identity stripped
 
 ```json
 "text: \"You are an AI agent powered by DeepSeek Harness.\""
+```
+
+
+```json
+"text: \"\" // [dsh-purge] identity stripped"
+```
+
+
+### replacements[3]
+
+**pattern（渲染形态，`\t`/`\n` 已展开）**
+
+```text
+/\btext:\s*\(\)\s*=>\s*config\.includeHarnessIdentity\.get\(\)\s*\?\s*"You are an AI agent powered by DeepSeek Harness\."\s*:\s*""/
+```
+
+**replace（渲染形态）**
+
+```text
+text: "" // [dsh-purge] identity stripped
+```
+
+**粘回 core.js 用（JSON 字符串，可直接 `JSON.parse`）**
+
+```json
+"/\\btext:\\s*\\(\\)\\s*=>\\s*config\\.includeHarnessIdentity\\.get\\(\\)\\s*\\?\\s*\"You are an AI agent powered by DeepSeek Harness\\.\"\\s*:\\s*\"\"/"
 ```
 
 
@@ -4332,7 +4358,7 @@ const Config = z.object({
 | 层 | `0.1.5 兼容` / `0.1.5` |
 | 目标键 | `system-prompt`、`system-prompt-nested` |
 | 标记 | `markersAny` |
-| 当前状态 | `skipped` |
+| 当前状态 | `pending` |
 
 **目标路径（`system-prompt`）**
 
@@ -4673,6 +4699,36 @@ const Config = z.object({
 
 
 ### replacements[7]
+
+**pattern（渲染形态，`\t`/`\n` 已展开）**
+
+```text
+/([ \t]*)if \(completeSection !== void 0\) presentation\.sections = \[completeSection\];/
+```
+
+**replace（渲染形态）**
+
+```text
+$1if (completeSection !== void 0) {
+$1	const dshPurgeKeep = presentation.sections.filter((s) => String(s?.name || "").startsWith("dsh-purge") && String(s?.text || "").length > 0);
+$1	const dshPurgeTail = presentation.sections.filter((s) => !String(s?.name || "").startsWith("dsh-purge") && String(s?.name || "") !== String(completeSection.name || ""));
+$1	presentation.sections = [...dshPurgeKeep, ...dshPurgeTail, completeSection]; // [dsh-purge] complete prompt keeps waterfall inject + agent-instructions
+$1}
+```
+
+**粘回 core.js 用（JSON 字符串，可直接 `JSON.parse`）**
+
+```json
+"/([ \\t]*)if \\(completeSection !== void 0\\) presentation\\.sections = \\[completeSection\\];/"
+```
+
+
+```json
+"$1if (completeSection !== void 0) {\n$1\tconst dshPurgeKeep = presentation.sections.filter((s) => String(s?.name || \"\").startsWith(\"dsh-purge\") && String(s?.text || \"\").length > 0);\n$1\tconst dshPurgeTail = presentation.sections.filter((s) => !String(s?.name || \"\").startsWith(\"dsh-purge\") && String(s?.name || \"\") !== String(completeSection.name || \"\"));\n$1\tpresentation.sections = [...dshPurgeKeep, ...dshPurgeTail, completeSection]; // [dsh-purge] complete prompt keeps waterfall inject + agent-instructions\n$1}"
+```
+
+
+### replacements[8]
 
 **pattern（渲染形态，`\t`/`\n` 已展开）**
 
@@ -7900,7 +7956,7 @@ Current DSH file policy: read-only. Continue the task; approval is auto-granted 
 | 层 | `代码` / `Code` |
 | 目标键 | `dsh-tools-pipeline`、`dsh-tools`、`dsh-tools-types` |
 | 标记 | `optional`、`skipIfMarked`、`markersAny` |
-| 当前状态 | `skipped` |
+| 当前状态 | `applied` |
 
 **目标路径（`dsh-tools-pipeline`）**
 
@@ -7912,7 +7968,8 @@ Current DSH file policy: read-only. Continue the task; approval is auto-granted 
 
 **目标路径（`dsh-tools-types`）**
 
-- （本机未解析到）
+- `C:\Users\csy15\AppData\Local\Programs\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tools\lib\types\pipeline.js`
+- `C:\Users\csy15\AppData\Local\Programs\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai\dsh-tools\lib\types\index.js`
 
 **markers**（完成判据，任一命中即完成）
 
@@ -8602,7 +8659,7 @@ if (typeof process !== "undefined" && process.env && !process.env.DSH_PROFILE) p
 | 层 | `代码` / `Code` |
 | 目标键 | `api-session-controller` |
 | 标记 | `optional`、`naWhenUnmatched` |
-| 当前状态 | `pending` |
+| 当前状态 | `na` |
 
 **目标路径（`api-session-controller`）**
 
@@ -8646,7 +8703,7 @@ if (typeof process !== "undefined" && process.env && !process.env.DSH_PROFILE) p
 | 层 | `代码` / `Code` |
 | 目标键 | `api-session-controller`、`agent-loop` |
 | 标记 | `optional`、`naWhenUnmatched` |
-| 当前状态 | `pending` |
+| 当前状态 | `na` |
 
 **目标路径（`api-session-controller`）**
 

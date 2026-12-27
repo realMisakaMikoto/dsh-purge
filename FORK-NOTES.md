@@ -1,10 +1,30 @@
 # FORK NOTES — 独立红队构建（dsh 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2）
 
 上游：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见 `docs/upstream-dsh-purge-LICENSE`）
-本仓库版本：`dsh-purge 1.2.6`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
+本仓库版本：`dsh-purge 1.2.7`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
 「宿主正确性」类修复的来源按需挑选（见下文「回灌」各节），不再是发布基线。
 支持面：**DSH 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2（desktop / `resources/app`）**。
 不带任何本机数据（`$DSH_HOME/redteam/config.json`、密钥、engagement 记录都不在仓库里）。
+
+## 1.2.7 — 0.4.0-rc.1 提示词门禁恢复
+
+DSH 0.4.0-rc.1 把 `assemble()` 改成先构造 `presentation`、再执行独立的
+`if (completeSection !== void 0) presentation.sections = [completeSection]`，并把默认身份声明改成
+箭头函数。原有 `#40` 的 8 个模板全部失配并显示 `skipped`；`#25` 只改到 schema 默认值，没有写身份
+标记，却被布局软完成逻辑报成 `applied`。`promptDropReport()` 因此返回 `identity_line_left`，
+`ensureHostClean()` 在重启前取消并显示「清洗没有写进全部宿主」。
+
+- `#25` 新增 0.4.0 箭头身份声明的替换，命中后真正去掉原始身份句并写 `identity stripped` 标记；
+  不再把 `#25` 当「旧模板不存在即完成」的软补丁。
+- `#40` 新增 `presentation.sections` 命令式赋值变体：保留排序后的 purge 段与普通段，最后追加
+  `completeSection`，原有 `contexts` 过滤语义不变。
+- `hostPromptKeepsInject()` 与 `promptDropReport()` 共用 `host-clean.js` 的同一份诊断；未写标记的
+  0.4.0 源码会识别出新的 complete 覆盖语句，不再在只补身份时误放行。
+- 红队预设中 `workflow-ptc` / `tool-workflow` / `tool-ralph` 默认 `disabled: true`，安装或自愈时
+  按当前宿主可用性自动启用/停用，避免 0.4.0 删包后整份预设 broken。
+- 新增 `scripts/check-prompt-040.mjs`：真实 0.4.0 形状命中、幂等、ESM 语法、半完成负向门禁、
+  `#25` 状态 honest pending→applied，以及 Windows 双宿主 `ensureHostClean()` 编排。
+- 新增 `scripts/check-redteam-preset-040.mjs`：缺包默认停用、旧用户预设就地自愈、宿主有包时重开。
 
 ## 1.2.6 — 更新器自愈：缺失的已跟踪文件不再卡死后续更新
 

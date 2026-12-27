@@ -364,14 +364,18 @@
 
     - id: workflow-ptc
       name: '@deepseek-ai/dsh-workflow-ptc'
+      # 0.4.0 移除了 workflow 系列包；安装时按当前宿主可用性自动启用/停用。
+      disabled: true
       config:
         provider: spawn
 
     - id: tool-workflow
       name: '@deepseek-ai/dsh-tool-workflow'
+      disabled: true
 
     - id: tool-ralph
       name: '@deepseek-ai/dsh-tool-ralph'
+      disabled: true
       config:
         subagentProvider: spawn
         maxRounds: 64

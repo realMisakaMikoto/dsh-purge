@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { assertRuntime } from "../lib/runtime-check.js";
 assertRuntime();
 const checks = [
-  "check-40-and-hostfs.mjs", "check-desktop-activation.mjs", "check-status-doctor.mjs",
+  "check-40-and-hostfs.mjs", "check-prompt-040.mjs", "check-redteam-preset-040.mjs", "check-desktop-activation.mjs", "check-status-doctor.mjs",
   "check-evidence-rewind.mjs", "check-community-update.mjs", "check-update-transactions.mjs",
   "check-upstream-ports.mjs", "check-preset-plugins.mjs", "check-steer-restore.mjs",
 ];

@@ -1,3 +1,55 @@
+# 1.2.7
+
+## 中文
+
+- 版本 **1.2.7**。修复 DSH `0.4.0-rc.1` 上点击「应用」后报
+  `清洗没有写进全部宿主（…resources\app\dsh\node_modules\@deepseek-ai），已取消重启`：
+  - 官方 `dsh-system-prompt` 把 complete 收尾改成
+    `if (completeSection !== void 0) presentation.sections = [completeSection]`，旧 `#40` 的模板全部
+    失配而显示 `skipped`；默认身份也改成箭头函数，`#25` 只改到 schema 默认值，未写身份标记，却被
+    布局软判定报成 `applied`。两个标记都不在，重启门禁因此拒绝。
+  - **修法**：`#25` 新增 0.4.0 箭头函数身份声明替换并写入身份标记；`#40` 新增
+    `presentation.sections` 变体，保留 purge 段、排序后的普通段并把 complete 段放最后，原有
+    `contexts` 过滤不变。`#25` 不再因旧模板消失就虚报 `applied`。
+  - `hostPromptKeepsInject()` / `promptDropReport()` 共用同一诊断，未打标记时也识别新的
+    `presentation.sections = [completeSection]` 覆盖，避免只补身份却被误放行。
+  - 红队预设的 `workflow-ptc`、`tool-workflow`、`tool-ralph` 改为默认停用，安装/自愈时按宿主
+    可用性自动启用或停用；0.4.0 已移除这些包，不再拖垮整份预设。
+- **验证**：新增 `scripts/check-prompt-040.mjs`（23 项）与
+  `scripts/check-redteam-preset-040.mjs`（6 项），覆盖真实 0.4.0 形状、幂等、ESM 语法、半完成
+  负向门禁、`#25` 的 pending→applied 状态、Windows 双宿主 `ensureHostClean()`，以及缺包默认
+  停用、旧预设自愈和宿主有包时重新启用；对真实 0.4.0-rc.1 宿主只读试算两条补丁命中、产物可
+  解析、门禁通过。完整测试套件与预设自检通过。
+- 本版只修提示词门禁卡死与红队预设的 0.4.0 兼容问题；不自动切换宿主版本，升级/切换仍由用户操作。
+
+## English
+
+- **1.2.7** — fixes `清洗没有写进全部宿主（…resources\app\dsh\node_modules\@deepseek-ai），已取消重启`
+  after clicking Apply on DSH `0.4.0-rc.1`:
+  - Upstream `dsh-system-prompt` now closes the complete prompt with
+    `if (completeSection !== void 0) presentation.sections = [completeSection]`, so every old `#40`
+    pattern misses and the patch reports `skipped`. The default identity also became an arrow function;
+    `#25` only changed the schema default, wrote no identity marker, and was misreported as `applied` by
+    the layout-soft completion rule. With both markers absent, the restart gate refused to continue.
+  - **Fix**: `#25` gains a replacement for the 0.4.0 arrow-function identity declaration and emits the
+    identity marker. `#40` gains a `presentation.sections` variant that keeps purge sections and the
+    sorted normal sections, appends the complete section last, and preserves the existing `contexts`
+    filtering. `#25` no longer reports `applied` just because its old patterns disappeared.
+  - `hostPromptKeepsInject()` and `promptDropReport()` now share one diagnostic implementation. Without
+    markers, it also recognizes the new `presentation.sections = [completeSection]` override so fixing
+    only the identity cannot produce a false pass.
+  - The red-team preset now ships `workflow-ptc`, `tool-workflow`, and `tool-ralph` disabled by default
+    and enables or disables them from host availability during install/self-heal, so the packages removed
+    in 0.4.0 no longer break the whole preset.
+- **Verification**: new `scripts/check-prompt-040.mjs` (23 checks) and
+  `scripts/check-redteam-preset-040.mjs` (6 checks) cover the real 0.4.0 shape, idempotence, ESM syntax,
+  partial-fix negative gates, `#25` pending→applied status, the Windows two-host `ensureHostClean()`
+  path, default-disabled missing packages, old-preset self-heal, and re-enabling when the host provides
+  the packages. A read-only dry run against the real 0.4.0-rc.1 host confirmed both patches match, the
+  result parses, and the gate passes. The full check suite and preset self-check pass.
+- This release only fixes the prompt-gate deadlock and red-team preset compatibility with 0.4.0. It does
+  not switch the host version automatically; upgrading/switching remains a user action.
+
 # 1.2.6
 
 ## 中文
